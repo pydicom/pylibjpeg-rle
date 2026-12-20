@@ -1,5 +1,6 @@
 """Tests for the utils module."""
 
+from itertools import product
 from struct import pack, unpack
 
 import numpy as np
@@ -595,3 +596,14 @@ class TestPackBits:
     def test_pack_partial_bytearray_big(self, src, output):
         """Test packing data that isn't a full byte long."""
         assert output == _pack_bits(bytearray(src), ">")
+
+    @pytest.mark.parametrize("bitorder", ["<", ">"])
+    def test_roundtrip(self, bitorder):
+        """Test unpack_bits() returns the data passed to pack_bits()."""
+        # Every bit pattern up to 2 bytes long, so each partial byte is tested
+        # both on its own and after a whole byte
+        for length in range(17):
+            for bits in product((0, 1), repeat=length):
+                src = bytes(bits)
+                packed = pack_bits(src, bitorder)
+                assert unpack_bits(packed, length, bitorder) == src
