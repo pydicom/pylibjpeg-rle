@@ -80,7 +80,7 @@ fn pack_bits<'py>(
         } else {
             for (idx, bit) in src.iter().rev().take(remainder).enumerate() {
                 // 0 1 0 0 0 0 0 0
-                last_byte |= bit << (8 - remainder - idx);
+                last_byte |= bit << (8 - remainder + idx);
             }
         }
         dst.push(last_byte);
